@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 const pageStyles = {
   minHeight: "100vh",
@@ -42,50 +43,11 @@ const featureList = [
 
 export default function HomePage() {
   const [errorMessage, setErrorMessage] = useState("");
+  const router = useRouter();
 
   async function handleContactClick() {
     setErrorMessage("");
-
-    try {
-      // Intentional demo bug:
-      // The contact flow still fails on purpose so the app can simulate
-      // a production alert and show a visible error state in the UI.
-      throw new Error(
-        "RoutingError: Navigation failed while resolving contact flow destination"
-      );
-    } catch (error) {
-      const errMessage =
-        error instanceof Error ? error.message : "Unknown routing error";
-      const incidentId = `contact-${Date.now()}`;
-      const attemptedPath = "/contact-submit";
-
-      const alertDetails = {
-        incidentId,
-        errMessage,
-        attemptedPath,
-        currentPath: window.location.pathname,
-        userAgent: window.navigator.userAgent,
-        occurredAt: new Date().toISOString(),
-        component: "landing-footer-contact-button",
-        severity: "high",
-      };
-
-      // Send the alert immediately so Lark receives the production failure.
-      try {
-        await fetch("/api/contact-alert", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(alertDetails),
-        });
-      } catch {
-        // The inline UI error below still makes the failure obvious to the user.
-      }
-
-      // Show the failure inline so the demo audience sees the error clearly.
-      setErrorMessage(`We hit an unexpected error. Incident ID: ${incidentId}`);
-    }
+    router.push("/contact");
   }
 
   return (
